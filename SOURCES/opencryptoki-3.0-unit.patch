@@ -1,0 +1,24 @@
+From a8870725de46b8c5716e1539a0d01256b319940b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Dan=20Hor=C3=A1k?= <dan@danny.cz>
+Date: Fri, 23 Aug 2013 16:57:52 +0200
+Subject: [PATCH] update unit file for 3.0
+
+---
+ misc/pkcsslotd.service.in | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/misc/pkcsslotd.service.in b/misc/pkcsslotd.service.in
+index bfd9934..461be60 100644
+--- a/misc/pkcsslotd.service.in
++++ b/misc/pkcsslotd.service.in
+@@ -5,7 +5,6 @@ After=syslog.target
+ [Service]
+ Type=forking
+ PIDFile=/var/run/pkcsslotd.pid
+-ExecStartPre=@sbindir@/pkcs11_startup
+ ExecStart=@sbindir@/pkcsslotd
+ 
+ [Install]
+-- 
+1.8.1.4
+
