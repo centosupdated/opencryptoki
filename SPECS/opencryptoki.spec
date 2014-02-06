@@ -3,7 +3,7 @@
 Name:			opencryptoki
 Summary:		Implementation of the PKCS#11 (Cryptoki) specification v2.11
 Version:		3.0
-Release:		4%{?dist}
+Release:		11%{?dist}
 License:		CPL
 Group:			System Environment/Base
 URL:			http://sourceforge.net/projects/opencryptoki
@@ -17,6 +17,16 @@ Patch1:			%{name}-3.0-pkcsconf-man.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=995002
 # http://sourceforge.net/mailarchive/message.php?msg_id=31321105
 Patch2:			%{name}-3.0-unit.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1001729
+# http://sourceforge.net/p/opencryptoki/opencryptoki/ci/b50eb39e3cf8ccfdb735fbddfcdae10bdb70e1c4/
+Patch3:			%{name}-3.0-opencryptoki-man.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1033284
+# post-3.0 upstream fixes
+Patch4:			%{name}-3.0-bz1033284.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1037228
+Patch5:			%{name}-3.0-format.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1054661
+Patch6:			%{name}-3.0-bz1054661.patch
 Requires(pre):		shadow-utils coreutils sed
 BuildRequires:		openssl-devel
 BuildRequires:		trousers-devel
@@ -27,6 +37,7 @@ BuildRequires:		systemd
 %ifarch s390 s390x
 BuildRequires:		libica-devel >= 2.0
 %endif
+Requires(pre):		%{name}-libs%{?_isa} = %{version}-%{release}
 Requires:		%{name}-libs%{?_isa} = %{version}-%{release}
 Requires:		%{name}(token)
 Requires(post):		systemd
@@ -72,6 +83,7 @@ opencryptoki and PKCS#11 based applications
 %package swtok
 Group:			System Environment/Libraries
 Summary:		The software token implementation for opencryptoki
+Requires(pre):		%{name}-libs%{?_isa} = %{version}-%{release}
 Requires:		%{name}-libs%{?_isa} = %{version}-%{release}
 Provides:		%{name}(token)
 
@@ -88,6 +100,7 @@ without any specific cryptographic hardware.
 %package tpmtok
 Group:			System Environment/Libraries
 Summary:		Trusted Platform Module (TPM) device support for opencryptoki
+Requires(pre):		%{name}-libs%{?_isa} = %{version}-%{release}
 Requires:		%{name}-libs%{?_isa} = %{version}-%{release}
 Provides:		%{name}(token)
 
@@ -104,6 +117,7 @@ Trusted Platform Module (TPM) devices in the opencryptoki stack.
 %package icsftok
 Group:			System Environment/Libraries
 Summary:		ICSF token support for opencryptoki
+Requires(pre):		%{name}-libs%{?_isa} = %{version}-%{release}
 Requires:		%{name}-libs%{?_isa} = %{version}-%{release}
 Provides:		%{name}(token)
 
@@ -121,6 +135,7 @@ ICSF token in the opencryptoki stack.
 %package icatok
 Group:			System Environment/Libraries
 Summary:		ICA cryptographic devices (clear-key) support for opencryptoki
+Requires(pre):		%{name}-libs%{?_isa} = %{version}-%{release}
 Requires:		%{name}-libs%{?_isa} = %{version}-%{release}
 Provides:		%{name}(token)
 
@@ -138,6 +153,7 @@ cryptographic hardware such as IBM 4764 or 4765 that uses the
 %package ccatok
 Group:			System Environment/Libraries
 Summary:		CCA cryptographic devices (secure-key) support for opencryptoki
+Requires(pre):		%{name}-libs%{?_isa} = %{version}-%{release}
 Requires:		%{name}-libs%{?_isa} = %{version}-%{release}
 Provides:		%{name}(token)
 
@@ -159,9 +175,25 @@ cryptographic hardware such as IBM 4764 or 4765 that uses the
 %patch0 -p1 -b .group
 %patch1 -p1 -b .pkcsconf-man
 %patch2 -p1 -b .unit
+%patch3 -p1 -b .opencryptoki-man
+%patch4 -p1 -b .bz1033284
+%patch5 -p1 -b .format
+%patch6 -p1 -b .bz1054661
 
 # Upstream tarball has unnecessary executable perms set on the sources
 find . -name '*.[ch]' -print0 | xargs -0 chmod -x
+
+# append token specific subdirs to tmpfiles.d config
+token_subdirs="icsf swtok tpm"
+%ifarch s390 s390x
+token_subdirs="$token_subdirs lite ccatok"
+%endif
+
+cp -p %{SOURCE1} %{name}-tmpfiles.conf
+for d in $token_subdirs
+do
+    echo "D /var/lock/opencryptoki/$d 0770 root pkcs11 -" >> %{name}-tmpfiles.conf
+done
 
 
 %build
@@ -186,7 +218,7 @@ rm -f $RPM_BUILD_ROOT/%{_libdir}/%{name}/stdll/*.la
 
 # systemd must create /var/lock/opencryptoki
 mkdir -p $RPM_BUILD_ROOT%{_prefix}/lib/tmpfiles.d
-install -m 0644 %{SOURCE1} $RPM_BUILD_ROOT%{_prefix}/lib/tmpfiles.d/%{name}.conf
+install -m 0644 %{name}-tmpfiles.conf $RPM_BUILD_ROOT%{_prefix}/lib/tmpfiles.d/%{name}.conf
 
 
 %post libs -p /sbin/ldconfig
@@ -207,7 +239,7 @@ install -m 0644 %{SOURCE1} $RPM_BUILD_ROOT%{_prefix}/lib/tmpfiles.d/%{name}.conf
 %postun ccatok -p /sbin/ldconfig
 %endif
 
-%pre
+%pre libs
 getent group pkcs11 >/dev/null || groupadd -r pkcs11
 exit 0
 
@@ -239,6 +271,7 @@ exit 0
 %{_libdir}/pkcs11/methods
 %dir %attr(770,root,pkcs11) %{_sharedstatedir}/%{name}
 %dir %attr(770,root,pkcs11) %{_localstatedir}/lock/%{name}
+%dir %attr(770,root,pkcs11) %{_localstatedir}/lock/%{name}/*
 
 %files libs
 %doc LICENSE
@@ -262,11 +295,14 @@ exit 0
 %files swtok
 %{_libdir}/opencryptoki/stdll/libpkcs11_sw.*
 %{_libdir}/opencryptoki/stdll/PKCS11_SW.so
+%dir %attr(770,root,pkcs11) %{_sharedstatedir}/%{name}/swtok/
+%dir %attr(770,root,pkcs11) %{_sharedstatedir}/%{name}/swtok/TOK_OBJ/
 
 %files tpmtok
 %doc doc/README.tpm_stdll
 %{_libdir}/opencryptoki/stdll/libpkcs11_tpm.*
 %{_libdir}/opencryptoki/stdll/PKCS11_TPM.so
+%dir %attr(770,root,pkcs11) %{_sharedstatedir}/%{name}/tpm/
 
 %files icsftok
 %doc doc/README.icsf_stdll
@@ -274,21 +310,53 @@ exit 0
 %{_mandir}/man1/pkcsicsf.1*
 %{_libdir}/opencryptoki/stdll/libpkcs11_icsf.*
 %{_libdir}/opencryptoki/stdll/PKCS11_ICSF.so
+%dir %attr(770,root,pkcs11) %{_sharedstatedir}/%{name}/icsf/
 
 %ifarch s390 s390x
 %files icatok
 %{_libdir}/opencryptoki/stdll/libpkcs11_ica.*
 %{_libdir}/opencryptoki/stdll/PKCS11_ICA.so
+%dir %attr(770,root,pkcs11) %{_sharedstatedir}/%{name}/lite/
+%dir %attr(770,root,pkcs11) %{_sharedstatedir}/%{name}/lite/TOK_OBJ/
 
 %files ccatok
 %doc doc/README-IBM_CCA_users
 %doc doc/README.cca_stdll
 %{_libdir}/opencryptoki/stdll/libpkcs11_cca.*
 %{_libdir}/opencryptoki/stdll/PKCS11_CCA.so
+%dir %attr(770,root,pkcs11) %{_sharedstatedir}/%{name}/ccatok/
+%dir %attr(770,root,pkcs11) %{_sharedstatedir}/%{name}/ccatok/TOK_OBJ/
 %endif
 
 
 %changelog
+* Thu Feb 06 2014 Petr Lautrbach <plautrba@redhat.com> 3.0-11
+- create the right lock directory for cca tokens (#1054442)
+
+* Mon Feb 03 2014 Petr Lautrbach <plautrba@redhat.com> 3.0-10
+- use Requires(pre): opencryptoki-libs for subpackages (#1058814)
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.0-9
+- Mass rebuild 2014-01-24
+
+* Mon Jan 20 2014 Dan Horák <dan[at]danny.cz> - 3.0-8
+- include token specific directories (#1013017, #1045775, #1054442)
+- fix pkcsconf crash for non-root users (#1054661)
+- the libs subpackage must care of creating the pkcs11 group, it's the first to be installed
+- fix build with -Werror=format-security (#1037228)
+- Resolves: #1054442, #1054661
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.0-7
+- Mass rebuild 2013-12-27
+
+* Fri Nov 22 2013 Dan Horák <dan[at]danny.cz> - 3.0-6
+- apply post-3.0 fixes (#1033284)
+- Resolves: #1033284
+
+* Tue Nov 19 2013 Dan Horák <dan[at]danny.cz> - 3.0-5
+- update opencryptoki man page (#1001729)
+- Resolves: #1001729
+
 * Fri Aug 23 2013 Dan Horák <dan[at]danny.cz> - 3.0-4
 - update unit file (#995002)
 
