@@ -3,7 +3,7 @@
 Name:			opencryptoki
 Summary:		Implementation of the PKCS#11 (Cryptoki) specification v2.11
 Version:		3.0
-Release:		11%{?dist}
+Release:		11%{?dist}.1
 License:		CPL
 Group:			System Environment/Base
 URL:			http://sourceforge.net/projects/opencryptoki
@@ -27,6 +27,11 @@ Patch4:			%{name}-3.0-bz1033284.patch
 Patch5:			%{name}-3.0-format.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1054661
 Patch6:			%{name}-3.0-bz1054661.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1165621
+Patch7:			%{name}-3.0-pkcscca-tool.patch
+# do not install pkcsep11_migrate.1 and pkcscca.1 when it's not enabled
+Patch8:			%{name}-3.0-conditional-manpages.patch
+
 Requires(pre):		shadow-utils coreutils sed
 BuildRequires:		openssl-devel
 BuildRequires:		trousers-devel
@@ -179,6 +184,8 @@ cryptographic hardware such as IBM 4764 or 4765 that uses the
 %patch4 -p1 -b .bz1033284
 %patch5 -p1 -b .format
 %patch6 -p1 -b .bz1054661
+%patch7 -p1 -b .pkcscca-tool
+%patch8 -p1 -b .man
 
 # Upstream tarball has unnecessary executable perms set on the sources
 find . -name '*.[ch]' -print0 | xargs -0 chmod -x
@@ -203,7 +210,7 @@ done
 %ifarch s390 s390x
     --enable-icatok --enable-ccatok
 %else
-    --disable-icatok --disable-ccatok
+    --disable-icatok --disable-ccatok --disable-pkcscca_migrate
 %endif
 
 make %{?_smp_mflags} CHGRP=/bin/true
@@ -322,6 +329,8 @@ exit 0
 %files ccatok
 %doc doc/README-IBM_CCA_users
 %doc doc/README.cca_stdll
+%{_sbindir}/pkcscca
+%{_mandir}/man1/pkcscca.1*
 %{_libdir}/opencryptoki/stdll/libpkcs11_cca.*
 %{_libdir}/opencryptoki/stdll/PKCS11_CCA.so
 %dir %attr(770,root,pkcs11) %{_sharedstatedir}/%{name}/ccatok/
@@ -330,6 +339,11 @@ exit 0
 
 
 %changelog
+* Mon Dec 01 2014 Petr Lautrbach <plautrba@redhat.com> 3.0-11.1
+- Add a pkcscca tool to help migrate cca private token objects
+  from v2 (encrypted with cca hardware) to v3 (encrypted in software)
+  (#1165621)
+
 * Thu Feb 06 2014 Petr Lautrbach <plautrba@redhat.com> 3.0-11
 - create the right lock directory for cca tokens (#1054442)
 
