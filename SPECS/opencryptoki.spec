@@ -2,36 +2,21 @@
 
 Name:			opencryptoki
 Summary:		Implementation of the PKCS#11 (Cryptoki) specification v2.11
-Version:		3.0
-Release:		11%{?dist}.1
+Version:		3.2
+Release:		4.1%{?dist}
 License:		CPL
 Group:			System Environment/Base
 URL:			http://sourceforge.net/projects/opencryptoki
-Source0:		http://downloads.sourceforge.net/%{name}/%{name}-v%{version}.tar.gz
+Source0:		http://downloads.sourceforge.net/%{name}/%{name}-v%{version}.tgz
 Source1:		%{name}-tmpfiles.conf
 # https://bugzilla.redhat.com/show_bug.cgi?id=732756
-Patch0:			%{name}-2.4-group.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=948460
-# http://sourceforge.net/mailarchive/message.php?msg_id=31202168
-Patch1:			%{name}-3.0-pkcsconf-man.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=995002
-# http://sourceforge.net/mailarchive/message.php?msg_id=31321105
-Patch2:			%{name}-3.0-unit.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1001729
-# http://sourceforge.net/p/opencryptoki/opencryptoki/ci/b50eb39e3cf8ccfdb735fbddfcdae10bdb70e1c4/
-Patch3:			%{name}-3.0-opencryptoki-man.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1033284
-# post-3.0 upstream fixes
-Patch4:			%{name}-3.0-bz1033284.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1037228
-Patch5:			%{name}-3.0-format.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1054661
-Patch6:			%{name}-3.0-bz1054661.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1165621
-Patch7:			%{name}-3.0-pkcscca-tool.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1122505#c8
+Patch0:         %{name}-3.2-fix-root-checks.patch
 # do not install pkcsep11_migrate.1 and pkcscca.1 when it's not enabled
-Patch8:			%{name}-3.0-conditional-manpages.patch
-
+Patch1:			%{name}-3.2-conditional-manpages.patch
+Patch2:			%{name}-3.2-pkcsep11_migrate-Fixed-parameter-handling-for-pkcsep.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1088512#c18
+Patch3:			%{name}-3.2-Correctly-declare-OAEP-parameter-in-RSA-Wrap-tests-t.patch
 Requires(pre):		shadow-utils coreutils sed
 BuildRequires:		openssl-devel
 BuildRequires:		trousers-devel
@@ -40,7 +25,7 @@ BuildRequires:		autoconf automake libtool
 BuildRequires:		bison flex
 BuildRequires:		systemd
 %ifarch s390 s390x
-BuildRequires:		libica-devel >= 2.0
+BuildRequires:		libica-devel >= 2.3
 %endif
 Requires(pre):		%{name}-libs%{?_isa} = %{version}-%{release}
 Requires:		%{name}-libs%{?_isa} = %{version}-%{release}
@@ -62,7 +47,7 @@ This package contains the Slot Daemon (pkcsslotd) and general utilities.
 %package libs
 Group:			System Environment/Libraries
 Summary:		The run-time libraries for opencryptoki package
-Requires:		%{name}%{?_isa} = %{version}-%{release}
+Requires(pre):		shadow-utils
 
 %description libs
 Opencryptoki implements the PKCS#11 specification v2.11 for a set of
@@ -172,20 +157,33 @@ This package brings the necessary libraries and files to support CCA
 devices in the opencryptoki stack. CCA is an interface to IBM
 cryptographic hardware such as IBM 4764 or 4765 that uses the
 "co-processor" or "secure-key" path.
+
+%package ep11tok
+Group:			System Environment/Libraries
+Summary:		CCA cryptographic devices (secure-key) support for opencryptoki
+Requires(pre):		%{name}-libs%{?_isa} = %{version}-%{release}
+Requires:		%{name}-libs%{?_isa} = %{version}-%{release}
+Provides:		%{name}(token)
+
+%description ep11tok
+Opencryptoki implements the PKCS#11 specification v2.11 for a set of
+cryptographic hardware, such as IBM 4764 and 4765 crypto cards, and the
+Trusted Platform Module (TPM) chip. Opencryptoki also brings a software
+token implementation that can be used without any cryptographic
+hardware.
+This package brings the necessary libraries and files to support EP11
+tokens in the opencryptoki stack. The EP11 token is a token that uses
+the IBM Crypto Express adapters (starting with Crypto Express 4S adapters)
+configured with Enterprise PKCS#11 (EP11) firmware.
 %endif
 
 
 %prep
 %setup -q -n %{name}
-%patch0 -p1 -b .group
-%patch1 -p1 -b .pkcsconf-man
-%patch2 -p1 -b .unit
-%patch3 -p1 -b .opencryptoki-man
-%patch4 -p1 -b .bz1033284
-%patch5 -p1 -b .format
-%patch6 -p1 -b .bz1054661
-%patch7 -p1 -b .pkcscca-tool
-%patch8 -p1 -b .man
+%patch0 -p1 -b .fix-root
+%patch1 -p1 -b .man
+%patch2 -p1 -b .pkcsep11_migrate
+%patch3 -p1 -b .OAEP-in-test
 
 # Upstream tarball has unnecessary executable perms set on the sources
 find . -name '*.[ch]' -print0 | xargs -0 chmod -x
@@ -193,7 +191,7 @@ find . -name '*.[ch]' -print0 | xargs -0 chmod -x
 # append token specific subdirs to tmpfiles.d config
 token_subdirs="icsf swtok tpm"
 %ifarch s390 s390x
-token_subdirs="$token_subdirs lite ccatok"
+token_subdirs="$token_subdirs lite ccatok ep11tok"
 %endif
 
 cp -p %{SOURCE1} %{name}-tmpfiles.conf
@@ -208,9 +206,9 @@ done
 
 %configure --with-systemd=%{_unitdir}	\
 %ifarch s390 s390x
-    --enable-icatok --enable-ccatok
+    --enable-icatok --enable-ccatok --enable-ep11tok --enable-pkcsep11_migrate
 %else
-    --disable-icatok --disable-ccatok --disable-pkcscca_migrate
+    --disable-icatok --disable-ccatok --disable-ep11tok --disable-pkcsep11_migrate --disable-pkcscca_migrate
 %endif
 
 make %{?_smp_mflags} CHGRP=/bin/true
@@ -235,6 +233,7 @@ install -m 0644 %{name}-tmpfiles.conf $RPM_BUILD_ROOT%{_prefix}/lib/tmpfiles.d/%
 %ifarch s390 s390x
 %post icatok -p /sbin/ldconfig
 %post ccatok -p /sbin/ldconfig
+%post ep11tok -p /sbin/ldconfig
 %endif
 
 %postun libs -p /sbin/ldconfig
@@ -244,6 +243,7 @@ install -m 0644 %{name}-tmpfiles.conf $RPM_BUILD_ROOT%{_prefix}/lib/tmpfiles.d/%
 %ifarch s390 s390x
 %postun icatok -p /sbin/ldconfig
 %postun ccatok -p /sbin/ldconfig
+%postun ep11tok -p /sbin/ldconfig
 %endif
 
 %pre libs
@@ -285,7 +285,6 @@ exit 0
 %{_sysconfdir}/ld.so.conf.d/*
 # Unversioned .so symlinks usually belong to -devel packages, but opencryptoki
 # needs them in the main package, because:
-#   pkcs11_startup looks for opencryptoki/stdll/*.so, and
 #   documentation suggests that programs should dlopen "PKCS11_API.so".
 %dir %{_libdir}/opencryptoki
 %{_libdir}/opencryptoki/libopencryptoki.*
@@ -335,14 +334,34 @@ exit 0
 %{_libdir}/opencryptoki/stdll/PKCS11_CCA.so
 %dir %attr(770,root,pkcs11) %{_sharedstatedir}/%{name}/ccatok/
 %dir %attr(770,root,pkcs11) %{_sharedstatedir}/%{name}/ccatok/TOK_OBJ/
+
+%files ep11tok
+%doc doc/README.ep11_stdll
+%config(noreplace) %{_sysconfdir}/%{name}/ep11tok.conf
+%{_sbindir}/pkcsep11_migrate
+%{_mandir}/man1/pkcsep11_migrate.1.*
+%{_libdir}/opencryptoki/stdll/libpkcs11_ep11.*
+%{_libdir}/opencryptoki/stdll/PKCS11_EP11.so
+%dir %attr(770,root,pkcs11) %{_sharedstatedir}/%{name}/ep11tok/
+%dir %attr(770,root,pkcs11) %{_sharedstatedir}/%{name}/ep11tok/TOK_OBJ/
 %endif
 
 
 %changelog
-* Mon Dec 01 2014 Petr Lautrbach <plautrba@redhat.com> 3.0-11.1
-- Add a pkcscca tool to help migrate cca private token objects
-  from v2 (encrypted with cca hardware) to v3 (encrypted in software)
-  (#1165621)
+* Wed Dec 03 2014 Petr Lautrbach <plautrba@redhat.com> 3.2-4.1
+- don't check if root is in pkcs11 group
+
+* Mon Nov 10 2014 Petr Lautrbach <plautrba@redhat.com> 3.2-3
+- Correctly declare OAEP parameter in RSA Wrap tests to prevent a possible
+  scope issue (#1088512)
+- several fixes for pkcsep11_migrate
+
+* Mon Oct 20 2014 Petr Lautrbach <plautrba@redhat.com> 3.2-2
+- opencryptoki-libs needs shadow-utils to be installed (#1154647)
+
+* Wed Sep 10 2014 Petr Lautrbach <plautrba@redhat.com> 3.2-1
+- new upstream release 3.2 (#1088512)
+- add new sub-package opencryptoki-ep11tok on s390x
 
 * Thu Feb 06 2014 Petr Lautrbach <plautrba@redhat.com> 3.0-11
 - create the right lock directory for cca tokens (#1054442)
