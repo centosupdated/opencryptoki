@@ -3,7 +3,7 @@
 Name:			opencryptoki
 Summary:		Implementation of the PKCS#11 (Cryptoki) specification v2.11
 Version:		3.2
-Release:		4.1%{?dist}
+Release:		5%{?dist}
 License:		CPL
 Group:			System Environment/Base
 URL:			http://sourceforge.net/projects/opencryptoki
@@ -17,6 +17,8 @@ Patch1:			%{name}-3.2-conditional-manpages.patch
 Patch2:			%{name}-3.2-pkcsep11_migrate-Fixed-parameter-handling-for-pkcsep.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1088512#c18
 Patch3:			%{name}-3.2-Correctly-declare-OAEP-parameter-in-RSA-Wrap-tests-t.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1263179
+Patch4:			%{name}-3.2-ep11-token-obj-class.patch
 Requires(pre):		shadow-utils coreutils sed
 BuildRequires:		openssl-devel
 BuildRequires:		trousers-devel
@@ -184,6 +186,7 @@ configured with Enterprise PKCS#11 (EP11) firmware.
 %patch1 -p1 -b .man
 %patch2 -p1 -b .pkcsep11_migrate
 %patch3 -p1 -b .OAEP-in-test
+%patch4 -p1 -b .ep11
 
 # Upstream tarball has unnecessary executable perms set on the sources
 find . -name '*.[ch]' -print0 | xargs -0 chmod -x
@@ -348,6 +351,9 @@ exit 0
 
 
 %changelog
+* Thu Jan 28 2016 Jakub Jelen <jjelen@redhat.com> 3.2-5
+- Fix obj class for ep11 token (#1263179)
+
 * Wed Dec 03 2014 Petr Lautrbach <plautrba@redhat.com> 3.2-4.1
 - don't check if root is in pkcs11 group
 
