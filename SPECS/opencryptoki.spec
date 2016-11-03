@@ -2,23 +2,29 @@
 
 Name:			opencryptoki
 Summary:		Implementation of the PKCS#11 (Cryptoki) specification v2.11
-Version:		3.2
-Release:		5%{?dist}
+Version:		3.5
+Release:		7%{?dist}
 License:		CPL
 Group:			System Environment/Base
 URL:			http://sourceforge.net/projects/opencryptoki
-Source0:		http://downloads.sourceforge.net/%{name}/%{name}-v%{version}.tgz
+Source0:		http://downloads.sourceforge.net/%{name}/%{name}-%{version}.tgz
 Source1:		%{name}-tmpfiles.conf
+# do not install pkcsep11_migrate.1 and pkcscca.1 when it's not enabled
 # https://bugzilla.redhat.com/show_bug.cgi?id=732756
 # https://bugzilla.redhat.com/show_bug.cgi?id=1122505#c8
-Patch0:         %{name}-3.2-fix-root-checks.patch
-# do not install pkcsep11_migrate.1 and pkcscca.1 when it's not enabled
+Patch0:			%{name}-3.4-fix-root-checks.patch
 Patch1:			%{name}-3.2-conditional-manpages.patch
-Patch2:			%{name}-3.2-pkcsep11_migrate-Fixed-parameter-handling-for-pkcsep.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1088512#c18
-Patch3:			%{name}-3.2-Correctly-declare-OAEP-parameter-in-RSA-Wrap-tests-t.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1263179
-Patch4:			%{name}-3.2-ep11-token-obj-class.patch
+Patch2:			%{name}-3.5-memory-leak.patch
+Patch3:			%{name}-3.5-ecdsa-return.patch
+Patch4:			%{name}-3.5-create-log-lock.patch
+Patch5:			%{name}-3.5-icsf-error.patch
+Patch6:			%{name}-3.5-session-handle.patch
+Patch7:			%{name}-3.5-coverity-null.patch
+Patch8:			%{name}-3.5-syslog-warning.patch
+Patch9:			%{name}-3.5-missing-tmp-lock-directory.patch
+Patch10:		%{name}-3.5-coverity-scan-fixes.patch
+Patch11:		%{name}-3.5-illegal-instruction.patch
+
 Requires(pre):		shadow-utils coreutils sed
 BuildRequires:		openssl-devel
 BuildRequires:		trousers-devel
@@ -27,7 +33,7 @@ BuildRequires:		autoconf automake libtool
 BuildRequires:		bison flex
 BuildRequires:		systemd
 %ifarch s390 s390x
-BuildRequires:		libica-devel >= 2.3
+BuildRequires:		libica-devel >= 2.5
 %endif
 Requires(pre):		%{name}-libs%{?_isa} = %{version}-%{release}
 Requires:		%{name}-libs%{?_isa} = %{version}-%{release}
@@ -35,6 +41,7 @@ Requires:		%{name}(token)
 Requires(post):		systemd
 Requires(preun):	systemd
 Requires(postun):	systemd
+conflicts:		selinux-policy < 3.13.1-84
 
 
 %description
@@ -184,9 +191,16 @@ configured with Enterprise PKCS#11 (EP11) firmware.
 %setup -q -n %{name}
 %patch0 -p1 -b .fix-root
 %patch1 -p1 -b .man
-%patch2 -p1 -b .pkcsep11_migrate
-%patch3 -p1 -b .OAEP-in-test
-%patch4 -p1 -b .ep11
+%patch2 -p1 -b .leak
+%patch3 -p1 -b .return
+%patch4 -p1 -b .create
+%patch5 -p1 -b .icsf-return
+%patch6 -p1 -b .hsession
+%patch7 -p1 -b .coverity
+%patch8 -p1 -b .syslog
+%patch9 -p1 -b .tpm-dir
+%patch10 -p1 -b .cov-fix
+%patch11 -p1 -b .inst-fix
 
 # Upstream tarball has unnecessary executable perms set on the sources
 find . -name '*.[ch]' -print0 | xargs -0 chmod -x
@@ -202,7 +216,6 @@ for d in $token_subdirs
 do
     echo "D /var/lock/opencryptoki/$d 0770 root pkcs11 -" >> %{name}-tmpfiles.conf
 done
-
 
 %build
 ./bootstrap.sh
@@ -226,7 +239,7 @@ rm -f $RPM_BUILD_ROOT/%{_libdir}/%{name}/stdll/*.la
 
 # systemd must create /var/lock/opencryptoki
 mkdir -p $RPM_BUILD_ROOT%{_prefix}/lib/tmpfiles.d
-install -m 0644 %{name}-tmpfiles.conf $RPM_BUILD_ROOT%{_prefix}/lib/tmpfiles.d/%{name}.conf
+install -m 0644 %{name}-tmpfiles.conf $RPM_BUILD_ROOT%{_tmpfilesdir}/%{name}.conf
 
 
 %post libs -p /sbin/ldconfig
@@ -269,7 +282,7 @@ exit 0
 %doc doc/README.token_data
 %dir %{_sysconfdir}/%{name}
 %config(noreplace) %{_sysconfdir}/%{name}/%{name}.conf
-%{_prefix}/lib/tmpfiles.d/%{name}.conf
+%{_tmpfilesdir}/%{name}.conf
 %{_unitdir}/pkcsslotd.service
 %{_sbindir}/pkcsconf
 %{_sbindir}/pkcsslotd
@@ -282,6 +295,7 @@ exit 0
 %dir %attr(770,root,pkcs11) %{_sharedstatedir}/%{name}
 %dir %attr(770,root,pkcs11) %{_localstatedir}/lock/%{name}
 %dir %attr(770,root,pkcs11) %{_localstatedir}/lock/%{name}/*
+%dir %attr(770,root,pkcs11) %{_localstatedir}/log/opencryptoki
 
 %files libs
 %doc LICENSE
@@ -351,6 +365,53 @@ exit 0
 
 
 %changelog
+* Mon Sep 19 2016 Sinny Kumari <skumari@redhat.com> - 3.5-7
+- Related: RHBZ#1343671 - Make selinux-policy as Conflicts instead of Requires
+
+* Fri Sep 02 2016 Sinny Kumari <skumari@redhat.com> - 3.5-6
+- RHBZ#1371095: coverity scan fixes - memory leak and variable initialization
+- RHBZ#1372188: fix illegal instruction on pkcscca tool
+
+* Wed Jul 20 2016 Jakub Jelen <jjelen@redhat.com> - 3.5-5
+- Create missing tpm lock directory from tpm stdll (#1343671)
+
+* Thu Jul 14 2016 Jakub Jelen <jjelen@redhat.com> - 3.5-4
+- Require selinux-policy with changes related to #1343671
+
+* Tue Jun 28 2016 Jakub Jelen <jjelen@redhat.com> - 3.5-3
+- Downgraded a syslog dlopen error to warning (#1059821)
+- Coverity: NULL_RETURNS fixes
+
+* Tue Jun 28 2016 Jakub Jelen <jjelen@redhat.com> - 3.5-2
+- icsf token does not validate data length for verify operation for ECDSA (#1344383)
+- Create lock and log directories from opencryptoki (#1343671)
+- Create log directory with appropriate permissions (#1185421)
+- Added support for rc=8, reasoncode=2028 in icsf token (#1348803)
+- Fix for session handle not set in session issue (#1348804)
+- Fix memory leak in icsf specific code
+
+* Fri May 13 2016 Jakub Jelen <jjelen@redhat.com> - 3.5-1
+- New upstream relase (#1185421)
+- Implicit dependence on libica >= 2.5
+
+* Fri Apr 29 2016 Jakub Jelen <jjelen@redhat.com> - 3.4.1-4
+- Added support for icsf reason code 11028 (#1325827)
+
+* Thu Mar 31 2016 Jakub Jelen <jjelen@redhat.com> 3.4.1-3
+- Few more issues reported by Coverity
+- Fix Segfault when trace in enabled in api_interface.c
+- Fix the misleading indentation
+- Fix memory leak by closing the lock file descriptor in C_Final
+
+* Thu Mar 24 2016 Jakub Jelen <jjelen@redhat.com> 3.4.1-2
+- Fix problems reported by Coverity scan
+
+* Fri Feb 12 2016 Jakub Jelen <jjelen@redhat.com> 3.4.1-1
+- New upstream release (#1185421)
+- Fix translating ICSF return code (#1306654)
+- Fix getObjectsize call for opencryptoki ICSF token (#1303839)
+- Fix for openCryptoki ICSF token failure (#1300194)
+
 * Thu Jan 28 2016 Jakub Jelen <jjelen@redhat.com> 3.2-5
 - Fix obj class for ep11 token (#1263179)
 
