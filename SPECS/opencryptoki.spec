@@ -2,28 +2,18 @@
 
 Name:			opencryptoki
 Summary:		Implementation of the PKCS#11 (Cryptoki) specification v2.11
-Version:		3.5
-Release:		7%{?dist}
+Version:		3.6.2
+Release:		1%{?dist}
 License:		CPL
 Group:			System Environment/Base
 URL:			http://sourceforge.net/projects/opencryptoki
-Source0:		http://downloads.sourceforge.net/%{name}/%{name}-%{version}.tgz
+Source0:		http://downloads.sourceforge.net/%{name}/%{name}-%{version}.tar.gz
 Source1:		%{name}-tmpfiles.conf
 # do not install pkcsep11_migrate.1 and pkcscca.1 when it's not enabled
 # https://bugzilla.redhat.com/show_bug.cgi?id=732756
 # https://bugzilla.redhat.com/show_bug.cgi?id=1122505#c8
 Patch0:			%{name}-3.4-fix-root-checks.patch
 Patch1:			%{name}-3.2-conditional-manpages.patch
-Patch2:			%{name}-3.5-memory-leak.patch
-Patch3:			%{name}-3.5-ecdsa-return.patch
-Patch4:			%{name}-3.5-create-log-lock.patch
-Patch5:			%{name}-3.5-icsf-error.patch
-Patch6:			%{name}-3.5-session-handle.patch
-Patch7:			%{name}-3.5-coverity-null.patch
-Patch8:			%{name}-3.5-syslog-warning.patch
-Patch9:			%{name}-3.5-missing-tmp-lock-directory.patch
-Patch10:		%{name}-3.5-coverity-scan-fixes.patch
-Patch11:		%{name}-3.5-illegal-instruction.patch
 
 Requires(pre):		shadow-utils coreutils sed
 BuildRequires:		openssl-devel
@@ -188,19 +178,9 @@ configured with Enterprise PKCS#11 (EP11) firmware.
 
 
 %prep
-%setup -q -n %{name}
+%setup -q -n %{name}-%{version}
 %patch0 -p1 -b .fix-root
 %patch1 -p1 -b .man
-%patch2 -p1 -b .leak
-%patch3 -p1 -b .return
-%patch4 -p1 -b .create
-%patch5 -p1 -b .icsf-return
-%patch6 -p1 -b .hsession
-%patch7 -p1 -b .coverity
-%patch8 -p1 -b .syslog
-%patch9 -p1 -b .tpm-dir
-%patch10 -p1 -b .cov-fix
-%patch11 -p1 -b .inst-fix
 
 # Upstream tarball has unnecessary executable perms set on the sources
 find . -name '*.[ch]' -print0 | xargs -0 chmod -x
@@ -365,6 +345,11 @@ exit 0
 
 
 %changelog
+* Mon Feb 20 2017 Sinny Kumari <skumari@redhat.com> - 3.6.2-1
+- Rebase opencryptoki to 3.6.2
+- Remove patches from spec file applied during 3.5 release
+- Resolves: #1391559, #1380784, #1417905
+
 * Mon Sep 19 2016 Sinny Kumari <skumari@redhat.com> - 3.5-7
 - Related: RHBZ#1343671 - Make selinux-policy as Conflicts instead of Requires
 
