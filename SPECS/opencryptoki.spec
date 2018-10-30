@@ -2,18 +2,15 @@
 
 Name:			opencryptoki
 Summary:		Implementation of the PKCS#11 (Cryptoki) specification v2.11
-Version:		3.7.0
-Release:		1%{?dist}
+Version:		3.10.0
+Release:		2%{?dist}
 License:		CPL
 Group:			System Environment/Base
 URL:			https://github.com/opencryptoki/opencryptoki
 Source0:		https://github.com/opencryptoki/%{name}/archive/v%{version}.tar.gz
 Source1:		%{name}-tmpfiles.conf
-# do not install pkcsep11_migrate.1 and pkcscca.1 when it's not enabled
-# https://bugzilla.redhat.com/show_bug.cgi?id=732756
-# https://bugzilla.redhat.com/show_bug.cgi?id=1122505#c8
-Patch0:			%{name}-3.4-fix-root-checks.patch
-Patch1:			%{name}-3.2-conditional-manpages.patch
+
+Patch0:			opencryptoki-3.10-ica-token.patch
 
 Requires(pre):		shadow-utils coreutils sed
 BuildRequires:		openssl-devel
@@ -180,8 +177,7 @@ configured with Enterprise PKCS#11 (EP11) firmware.
 
 %prep
 %setup -q -n %{name}-%{version}
-%patch0 -p1 -b .fix-root
-%patch1 -p1 -b .man
+%patch0 -p1 -b .ica
 
 # Upstream tarball has unnecessary executable perms set on the sources
 find . -name '*.[ch]' -print0 | xargs -0 chmod -x
@@ -258,8 +254,8 @@ exit 0
 
 
 %files
-%doc ChangeLog FAQ README
-%doc doc/openCryptoki-HOWTO.pdf
+%doc ChangeLog FAQ README.md
+%doc doc/opencryptoki-howto.md
 %doc doc/README.token_data
 %dir %{_sysconfdir}/%{name}
 %config(noreplace) %{_sysconfdir}/%{name}/%{name}.conf
@@ -324,7 +320,6 @@ exit 0
 %dir %attr(770,root,pkcs11) %{_sharedstatedir}/%{name}/lite/TOK_OBJ/
 
 %files ccatok
-%doc doc/README-IBM_CCA_users
 %doc doc/README.cca_stdll
 %{_sbindir}/pkcscca
 %{_mandir}/man1/pkcscca.1*
@@ -336,8 +331,11 @@ exit 0
 %files ep11tok
 %doc doc/README.ep11_stdll
 %config(noreplace) %{_sysconfdir}/%{name}/ep11tok.conf
+%config(noreplace) %{_sysconfdir}/%{name}/ep11cpfilter.conf
 %{_sbindir}/pkcsep11_migrate
+%{_sbindir}/pkcsep11_session
 %{_mandir}/man1/pkcsep11_migrate.1.*
+%{_mandir}/man1/pkcsep11_session.1*
 %{_libdir}/opencryptoki/stdll/libpkcs11_ep11.*
 %{_libdir}/opencryptoki/stdll/PKCS11_EP11.so
 %dir %attr(770,root,pkcs11) %{_sharedstatedir}/%{name}/ep11tok/
@@ -346,6 +344,15 @@ exit 0
 
 
 %changelog
+* Thu Aug 23 2018 Sinny Kumari <skumari@redhat.com> - 3.10.0-2
+- Resolves: #1613743 - ICA Token specific des3 cbc encrypt failed - token not available
+
+* Fri Jun 22 2018 Sinny Kumari <skumari@redhat.com> - 3.10.0-1
+- Rebase to 3.10.0
+- Resolves: #1519383 - openCryptoki token for EP11 - crucial enhancements for s390x
+- Remove opencryptoki-3.4-fix-root-checks.patch, fixed in 3.9.0
+- Remove opencryptoki-3.2-conditional-manpages.patch, fixed in 3.9.0
+
 * Tue Oct 03 2017 Sinny Kumari <skumari@redhat.com> - 3.7.0-1
 - RHBZ#1456520 - Rebase opencryptoki to 3.7.0
 - Include libitm-devel as BuildRequires
