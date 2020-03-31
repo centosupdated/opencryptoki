@@ -2,29 +2,18 @@
 
 Name:			opencryptoki
 Summary:		Implementation of the PKCS#11 (Cryptoki) specification v2.11
-Version:		3.11.0
-Release:		5%{?dist}
+Version:		3.12.1
+Release:		2%{?dist}
 License:		CPL
 Group:			System Environment/Base
 URL:			https://github.com/opencryptoki/opencryptoki
 Source0:		https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=732756
-Patch0:        opencryptoki-3.11.0-group.patch
+Patch0:			opencryptoki-3.11.0-group.patch
 # bz#1373833, change tmpfiles snippets from /var/lock/* to /run/lock/*
-Patch1:        opencryptoki-3.11.0-lockdir.patch
-# bz#1063763, inform the user that he is not in pkcs11 group
-Patch2:        opencryptoki-3.11.0-warn-user-not-in-pkcs11-group.patch
-# EP11 token fails when using Strict-Session mode or VHSM-Mode
-Patch3:        opencryptoki-3.11.0-1dae7c15e7bc3bb5b5aad72b851e0b9cd328bb0b.patch
-# coverity issues
-Patch4:        opencryptoki-3.11.0-covscan.patch
-# bz#1688891, C_EncryptInit fails with CKR_KEY_TYPE_INCONSISTENT. on ep11 token when using imported RSA public key
-Patch5:        opencryptoki-3.11.0-bedf46da28da6231607a12e35414cd59b4432f9f.patch
-# bz#1766090, EP11: Support tolerated new crypto cards
-Patch6:        opencryptoki-3.11.0-d6ba9ff61743ce869a5a677f6f77339642efef.patch
-# bz#1769258 - ICA HW token missing after the package update 
-Patch7:        opencryptoki-3.11.1-use-soname.patch
+Patch1:			opencryptoki-3.11.0-lockdir.patch
+Patch2:			opencryptoki-50a8a8806059647a3e446fd129995af61ec54867.patch
 
 Requires(pre):		shadow-utils coreutils sed
 BuildRequires:		openssl-devel
@@ -193,15 +182,7 @@ configured with Enterprise PKCS#11 (EP11) firmware.
 %setup -q -n %{name}-%{version}
 %patch0 -p1 -b .group
 %patch1 -p1 -b .lockdir
-%patch2 -p1 -b .warn-user-not-in-pkcs11-group
-%patch3 -p1 -b .EP11_token_fails_when_using_Strict-Session_mode_or_VHSM-Mode
-%patch4 -p1 -b .coverity
-%patch5 -p1 -b .created-MACed-SPKIs-when-importing-public-keys
-%patch6 -p1 -b .support-tolerated-new-crypto-cards
-%patch7 -p1 -b .soname
-
-# Upstream tarball has unnecessary executable perms set on the sources
-find . -name '*.[ch]' -print0 | xargs -0 chmod -x
+%patch2 -p1 -b .bz1782444
 
 %build
 ./bootstrap.sh
@@ -353,11 +334,20 @@ fi
 
 
 %changelog
-* Wed Nov 06 2019 Than Ngo <than@redhat.com> - 3.11.0-5
-- Resolves: #1769258, ICA HW token missing after the package update
+* Mon Dec 16 2019 Than Ngo <than@redhat.com> - 3.12.1-2
+- Resolves: #1782444, EP11: Fix EC-uncompress buffer length
 
-* Mon Oct 28 2019 Than Ngo <than@redhat.com> - 3.11.0-4
-- Resolves: #1766090, EP11: Support tolerated new crypto cards
+* Thu Nov 28 2019 Than Ngo <than@redhat.com> - 3.12.1-1
+- Related: #1770883, rebase to 3.12.1
+
+* Tue Nov 12 2019 Than Ngo <than@redhat.com> - 3.12.0-1
+- Resolves: #1770883, rebase to 3.12.0
+
+* Mon Sep 30 2019 Than Ngo <than@redhat.com> - 3.11.0-5
+- Resolves: #1756956, ICA HW token missing after the package update
+
+* Thu Sep 26 2019 Than Ngo <than@redhat.com> - 3.11.0-4
+- Resolves: #1755463, EP11: Support tolerated new crypto cards
 
 * Thu Mar 14 2019 Than Ngo <than@redhat.com> - 3.11.0-3
 - Resolves: #1688891 - C_EncryptInit fails with CKR_KEY_TYPE_INCONSISTENT. on ep11 token when using imported RSA public key
