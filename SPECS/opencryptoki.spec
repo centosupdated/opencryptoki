@@ -1,6 +1,6 @@
 Name:			opencryptoki
 Summary:		Implementation of the PKCS#11 (Cryptoki) specification v2.11
-Version:		3.12.1
+Version:		3.14.0
 Release:		2%{?dist}
 License:		CPL
 Group:			System Environment/Base
@@ -10,7 +10,7 @@ Source0:		https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{
 Patch0:			opencryptoki-3.11.0-group.patch
 # bz#1373833, change tmpfiles snippets from /var/lock/* to /run/lock/*
 Patch1:			opencryptoki-3.11.0-lockdir.patch
-Patch2:			opencryptoki-50a8a8806059647a3e446fd129995af61ec54867.patch
+Patch2:			opencryptoki-3.14.0-crash-in-c_setpin.patch
 Requires(pre):		coreutils
 BuildRequires:		gcc
 BuildRequires:		openssl-devel
@@ -244,8 +244,10 @@ fi
 %config(noreplace) %{_sysconfdir}/%{name}/%{name}.conf
 %{_tmpfilesdir}/%{name}.conf
 %{_unitdir}/pkcsslotd.service
+%{_sbindir}/p11sak
 %{_sbindir}/pkcsconf
 %{_sbindir}/pkcsslotd
+%{_mandir}/man1/p11sak.1*
 %{_mandir}/man1/pkcsconf.1*
 %{_mandir}/man5/%{name}.conf.5*
 %{_mandir}/man7/%{name}.7*
@@ -327,6 +329,16 @@ fi
 
 
 %changelog
+* Tue May 26 2020 Than Ngo <than@redhat.com> - 3.14.0-2
+- Related: #1780293, fix regression, segfault in C_SetPin
+
+* Tue May 19 2020 Than Ngo <than@redhat.com> - 3.14.0-1
+- Resolves: #1723863 - ep11 token: Enhanced Support
+- Resolves: #1780285 - ep11 token: Support for new IBM Z hardware z15
+- Resolves: #1780293 - rebase to 3.14.0
+- Resolves: #1800549 - key management tool: list keys function
+ -Resolves: #1800555 - key management tool: random key generation function
+
 * Fri Dec 13 2019 Than Ngo <than@redhat.com> - 3.12.1-2
 - Resolves: #1782445, EP11: Fix EC-uncompress buffer length
 
