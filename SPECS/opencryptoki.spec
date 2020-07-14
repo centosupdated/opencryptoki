@@ -1,7 +1,7 @@
 Name:			opencryptoki
 Summary:		Implementation of the PKCS#11 (Cryptoki) specification v2.11
 Version:		3.14.0
-Release:		2%{?dist}
+Release:		5%{?dist}
 License:		CPL
 Group:			System Environment/Base
 URL:			https://github.com/opencryptoki/opencryptoki
@@ -10,7 +10,18 @@ Source0:		https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{
 Patch0:			opencryptoki-3.11.0-group.patch
 # bz#1373833, change tmpfiles snippets from /var/lock/* to /run/lock/*
 Patch1:			opencryptoki-3.11.0-lockdir.patch
+# bz#1780293, fix regression, segfault in C_SetPin
 Patch2:			opencryptoki-3.14.0-crash-in-c_setpin.patch
+# Fix missing entries for p11sak tool in template spec file
+Patch3:			opencryptoki-3.14.0-missing-p11sak-tool-a94436937b6364c53219fb3c7922439f403e8d5e.patch
+# bz#1780294, PIN conversion tool
+Patch4:			opencryptoki-3.14.0-cd40f4b7cb1b502ca754b9bfb307d934285709a9-PIN-conversion-tool.patch
+# bz#1853420, endian issue
+Patch5:			0001-pkcstok_migrate-Fix-NVTOK.DAT-conversion-on-little-e.patch
+Patch6:			0002-pkcstok_migrate-Fix-private-token-object-conversion-.patch
+Patch7:			0003-pkcstok_migrate-Fix-public-token-object-conversion-o.patch
+Patch8:			0004-pkcstok_migrate-Remove-the-token-s-shared-memory-seg.patch
+Patch9:			0005-Fix-storing-of-public-token-objects-in-new-data-form.patch
 Requires(pre):		coreutils
 BuildRequires:		gcc
 BuildRequires:		openssl-devel
@@ -245,9 +256,11 @@ fi
 %{_tmpfilesdir}/%{name}.conf
 %{_unitdir}/pkcsslotd.service
 %{_sbindir}/p11sak
+%{_sbindir}/pkcstok_migrate
 %{_sbindir}/pkcsconf
 %{_sbindir}/pkcsslotd
 %{_mandir}/man1/p11sak.1*
+%{_mandir}/man1/pkcstok_migrate.1*
 %{_mandir}/man1/pkcsconf.1*
 %{_mandir}/man5/%{name}.conf.5*
 %{_mandir}/man7/%{name}.7*
@@ -329,6 +342,15 @@ fi
 
 
 %changelog
+* Mon Jul 06 2020 Than Ngo <than@redhat.com> - 3.14.0-5
+- Related: #1853420, more fixes
+
+* Fri Jul 03 2020 Than Ngo <than@redhat.com> - 3.14.0-4
+- Resolves: #1853420, endian issue 
+
+* Mon Jun 15 2020 Than Ngo <than@redhat.com> - 3.14.0-3
+- Resolves: #1780294, PIN conversion tool
+
 * Tue May 26 2020 Than Ngo <than@redhat.com> - 3.14.0-2
 - Related: #1780293, fix regression, segfault in C_SetPin
 
