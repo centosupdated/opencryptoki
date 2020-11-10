@@ -3,7 +3,7 @@
 Name:			opencryptoki
 Summary:		Implementation of the PKCS#11 (Cryptoki) specification v2.11
 Version:		3.12.1
-Release:		2%{?dist}
+Release:		3%{?dist}
 License:		CPL
 Group:			System Environment/Base
 URL:			https://github.com/opencryptoki/opencryptoki
@@ -14,6 +14,9 @@ Patch0:			opencryptoki-3.11.0-group.patch
 # bz#1373833, change tmpfiles snippets from /var/lock/* to /run/lock/*
 Patch1:			opencryptoki-3.11.0-lockdir.patch
 Patch2:			opencryptoki-50a8a8806059647a3e446fd129995af61ec54867.patch
+# bz#1883185, do_DeriveDHKey FAIL
+Patch3:			opencryptoki-3.12.1-5cfa568f0d1a8d722a0385819ef7175451c79f3e.patch
+Patch4:			opencryptoki-3.12.1-23956d1b87bcd75b598b95328445c2d662a050ae.patch
 
 Requires(pre):		shadow-utils coreutils sed
 BuildRequires:		openssl-devel
@@ -183,6 +186,8 @@ configured with Enterprise PKCS#11 (EP11) firmware.
 %patch0 -p1 -b .group
 %patch1 -p1 -b .lockdir
 %patch2 -p1 -b .bz1782444
+%patch3 -p1 -b .5cfa568f0d1a8d722a0385819ef7175451c79f3e
+%patch4 -p1 -b .23956d1b87bcd75b598b95328445c2d662a050ae
 
 %build
 ./bootstrap.sh
@@ -334,6 +339,9 @@ fi
 
 
 %changelog
+* Mon Sep 28 2020 Than Ngo <than@redhat.com> - 3.12.1-3
+- Resolves: #1883185, opencryptoki - do_DeriveDHKey FAIL
+
 * Mon Dec 16 2019 Than Ngo <than@redhat.com> - 3.12.1-2
 - Resolves: #1782444, EP11: Fix EC-uncompress buffer length
 
