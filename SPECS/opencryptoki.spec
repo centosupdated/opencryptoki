@@ -1,7 +1,7 @@
 Name:			opencryptoki
 Summary:		Implementation of the PKCS#11 (Cryptoki) specification v2.11
 Version:		3.15.1
-Release:		1%{?dist}
+Release:		3%{?dist}
 License:		CPL
 Group:			System Environment/Base
 URL:			https://github.com/opencryptoki/opencryptoki
@@ -12,6 +12,10 @@ Patch0:			opencryptoki-3.11.0-group.patch
 # bz#1373833, change tmpfiles snippets from /var/lock/* to /run/lock/*
 Patch1:			opencryptoki-3.11.0-lockdir.patch
 # upstream fixes
+# https://github.com/opencryptoki/opencryptoki/commit/eef7049ce857ee5d5ec64e369a10e05e8bb5c4dd
+Patch2:			opencryptoki-3.15.1-error_message_handling_for_p11sak_remove-key_command.patch
+# https://github.com/opencryptoki/opencryptoki/commit/2d16f003911ceee50967546f4b3c7cac2db9ba86
+Patch3:			opencryptoki-3.15.1-fix_compiling_with_c++.patch
 
 Requires(pre):		coreutils
 BuildRequires:		gcc
@@ -338,6 +342,14 @@ fi
 
 
 %changelog
+* Thu Nov 26 2020 Than Ngo <than@redhat.com> - 3.15.1-3
+- Resolves: #1902022
+   Fix compiling with c++
+   Added error message handling for p11sak remove-key command
+
+* Thu Nov 26 2020 Than Ngo <than@redhat.com> - 3.15.1-2
+- Related: #1847433, Added error message handling for p11sak remove-key command
+
 * Mon Nov 02 2020 Than Ngo <than@redhat.com> - 3.15.1-1
 - Related: #1847433
   upstream fixes:
