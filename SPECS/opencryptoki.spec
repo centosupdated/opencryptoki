@@ -1,7 +1,7 @@
 Name:			opencryptoki
 Summary:		Implementation of the PKCS#11 (Cryptoki) specification v2.11
 Version:		3.15.1
-Release:		5%{?dist}
+Release:		6%{?dist}
 License:		CPL
 Group:			System Environment/Base
 URL:			https://github.com/opencryptoki/opencryptoki
@@ -20,7 +20,7 @@ Patch3:			opencryptoki-3.15.1-fix_compiling_with_c++.patch
 Patch4:			opencryptoki-3.15.1-f1f176cbb4183bcb8a0f7b4d7f649d84a731dd43.patch
 # https://github.com/opencryptoki/opencryptoki/commit/1e98001ff63cd7e75d95b4ea0d3d2a69965d8890
 Patch5:			opencryptoki-3.15.1-1e98001ff63cd7e75d95b4ea0d3d2a69965d8890.patch
-
+Patch6:			opencryptoki-3.15.1-soft_token_does_not_check_if_an_EC_key_is_valid.patch
 Requires(pre):		coreutils
 BuildRequires:		gcc
 BuildRequires:		openssl-devel
@@ -346,6 +346,9 @@ fi
 
 
 %changelog
+* Thu Jul 08 2021 Than Ngo <than@redhat.com> - 3.15.1-6
+- Resolves: #1979173, Soft token does not check if an EC key is valid
+
 * Fri Feb 12 2021 Than Ngo <than@redhat.com> - 3.15.1-5
 - Resolves: #1928120, Fix problem with C_Get/SetOperationState and digest contexts
 
