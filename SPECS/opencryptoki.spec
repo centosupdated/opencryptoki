@@ -1,7 +1,7 @@
 Name:			opencryptoki
 Summary:		Implementation of the PKCS#11 (Cryptoki) specification v2.11
 Version:		3.15.1
-Release:		6%{?dist}
+Release:		7%{?dist}
 License:		CPL
 Group:			System Environment/Base
 URL:			https://github.com/opencryptoki/opencryptoki
@@ -21,6 +21,11 @@ Patch4:			opencryptoki-3.15.1-f1f176cbb4183bcb8a0f7b4d7f649d84a731dd43.patch
 # https://github.com/opencryptoki/opencryptoki/commit/1e98001ff63cd7e75d95b4ea0d3d2a69965d8890
 Patch5:			opencryptoki-3.15.1-1e98001ff63cd7e75d95b4ea0d3d2a69965d8890.patch
 Patch6:			opencryptoki-3.15.1-soft_token_does_not_check_if_an_EC_key_is_valid.patch
+Patch7:			opencryptoki-3.16.0-pkcstok_migrate-detection_if_pkcsslotd_is_still_running.patch
+Patch8:			opencryptoki-3.16.0-5824364d995e5d2418f885ee57e377e11d1b3302.patch
+Patch9:			opencryptoki-3.16.0-e88a9de3128df1c4b89bd4c7312c15bb3eb34593.patch
+Patch10:			opencryptoki-3.16.0-d2f137cce5e6efb123842509352c7c49f889c67f.patch
+
 Requires(pre):		coreutils
 BuildRequires:		gcc
 BuildRequires:		openssl-devel
@@ -346,6 +351,9 @@ fi
 
 
 %changelog
+* Fri Aug 20 2021 Than Ngo <than@redhat.com> - 3.15.1-7
+- Resolves: #1995919, pkcstok_migrate leaves options with multiple strings in opencryptoki.conf options without double-quotes
+
 * Thu Jul 08 2021 Than Ngo <than@redhat.com> - 3.15.1-6
 - Resolves: #1979173, Soft token does not check if an EC key is valid
 
