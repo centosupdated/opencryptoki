@@ -1,0 +1,21 @@
+commit bf812c652c49d7e248b115d121a4f7f6568941a2
+Author: Ingo Franzki <ifranzki@linux.ibm.com>
+Date:   Tue Apr 6 13:41:55 2021 +0200
+
+    Update travis yaml file to install libudev development files
+    
+    Signed-off-by: Ingo Franzki <ifranzki@linux.ibm.com>
+
+diff --git a/.travis.yml b/.travis.yml
+index d2907246..fd4092e3 100644
+--- a/.travis.yml
++++ b/.travis.yml
+@@ -5,7 +5,7 @@ language: c
+ 
+ before_install:
+     - sudo apt-get -qq update
+-    - sudo apt-get install -y expect trousers libldap2-dev libtspi-dev wget
++    - sudo apt-get install -y expect trousers libldap2-dev libtspi-dev wget libudev-dev
+     - sudo wget https://launchpad.net/ubuntu/+archive/primary/+files/libica3_3.4.0-0ubuntu1_s390x.deb
+     - sudo wget https://launchpad.net/ubuntu/+archive/primary/+files/libica-dev_3.4.0-0ubuntu1_s390x.deb
+     - sudo dpkg -i libica3_3.4.0-0ubuntu1_s390x.deb || true    # icatok needs libica >= 3.3
