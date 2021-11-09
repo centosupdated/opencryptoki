@@ -1,49 +1,58 @@
-Name:			opencryptoki
-Summary:		Implementation of the PKCS#11 (Cryptoki) specification v2.11
-Version:		3.15.1
-Release:		7%{?dist}
-License:		CPL
-Group:			System Environment/Base
-URL:			https://github.com/opencryptoki/opencryptoki
-Source0:		https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
-Source1:		opencryptoki.module
+Name: opencryptoki
+Summary: Implementation of the PKCS#11 (Cryptoki) specification v2.11
+Version: 3.16.0
+Release: 5%{?dist}
+License: CPL
+Group: System Environment/Base
+URL: https://github.com/opencryptoki/opencryptoki
+Source0: https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
+Source1: opencryptoki.module
 # https://bugzilla.redhat.com/show_bug.cgi?id=732756
-Patch0:			opencryptoki-3.11.0-group.patch
+Patch0: opencryptoki-3.11.0-group.patch
 # bz#1373833, change tmpfiles snippets from /var/lock/* to /run/lock/*
-Patch1:			opencryptoki-3.11.0-lockdir.patch
-# upstream fixes
-# https://github.com/opencryptoki/opencryptoki/commit/eef7049ce857ee5d5ec64e369a10e05e8bb5c4dd
-Patch2:			opencryptoki-3.15.1-error_message_handling_for_p11sak_remove-key_command.patch
-# https://github.com/opencryptoki/opencryptoki/commit/2d16f003911ceee50967546f4b3c7cac2db9ba86
-Patch3:			opencryptoki-3.15.1-fix_compiling_with_c++.patch
-# https://github.com/opencryptoki/opencryptoki/commit/f1f176cbb4183bcb8a0f7b4d7f649d84a731dd43.patch
-Patch4:			opencryptoki-3.15.1-f1f176cbb4183bcb8a0f7b4d7f649d84a731dd43.patch
-# https://github.com/opencryptoki/opencryptoki/commit/1e98001ff63cd7e75d95b4ea0d3d2a69965d8890
-Patch5:			opencryptoki-3.15.1-1e98001ff63cd7e75d95b4ea0d3d2a69965d8890.patch
-Patch6:			opencryptoki-3.15.1-soft_token_does_not_check_if_an_EC_key_is_valid.patch
-Patch7:			opencryptoki-3.16.0-pkcstok_migrate-detection_if_pkcsslotd_is_still_running.patch
-Patch8:			opencryptoki-3.16.0-5824364d995e5d2418f885ee57e377e11d1b3302.patch
-Patch9:			opencryptoki-3.16.0-e88a9de3128df1c4b89bd4c7312c15bb3eb34593.patch
-Patch10:			opencryptoki-3.16.0-d2f137cce5e6efb123842509352c7c49f889c67f.patch
+Patch1: opencryptoki-3.11.0-lockdir.patch
+# upstream patches
+Patch200: opencryptoki-3.16.0-4e3b43c3d8844402c04a66b55c6c940f965109f0.patch
+Patch201: opencryptoki-3.16.0-c79e899d77a5724635a9d4451a34a240e2c7e891.patch
+Patch202: opencryptoki-3.16.0-69244a5e0d9dfec3ef534b19b89a541576bb17dc.patch
+Patch203: opencryptoki-3.16.0-b07505993dd8b2f367cf3b630f6da186e4e8550d.patch
+Patch204: opencryptoki-3.16.0-b048be548508dd1958bb7271568f388d0f6cbcf8.patch
+Patch205: opencryptoki-3.16.0-e9548127edae313da7840bcb87fd0afd04549c2e.patch
+Patch206: opencryptoki-3.16.0-d929fe8470e99f4dcbbd889e7aa87e147d0d5b48.patch
+Patch207: opencryptoki-3.16.0-19f56d12b302b87e1dacf613cc61a063ad209d15.patch
+Patch208: opencryptoki-3.16.0-342dfbeb8275f5ea6ed52dd3f30126614ec1d037.patch
+Patch209: opencryptoki-3.16.0-fa94a16116d8382a987ddf9e8cdd88027dd1f647.patch
+Patch210: opencryptoki-3.16.0-d7de5092247a0efc2c397f12977a7c9925420143.patch
+Patch211: opencryptoki-3.16.0-1fdd0e4497b0078e73e0004e3492db647c7c458b.patch
+Patch212: opencryptoki-3.16.0-bf812c652c49d7e248b115d121a4f7f6568941a2.patch
+Patch213: opencryptoki-3.16.0-7b7d83c571ceb3050969359817d4145600f14ae8.patch
+Patch214: opencryptoki-3.16.0-pkcstok_migrate-detection_if_pkcsslotd_is_still_running.patch
+Patch215: opencryptoki-3.16.0-5824364d995e5d2418f885ee57e377e11d1b3302.patch
+Patch216: opencryptoki-3.16.0-e88a9de3128df1c4b89bd4c7312c15bb3eb34593.patch
+Patch217: opencryptoki-3.16.0-d2f137cce5e6efb123842509352c7c49f889c67f.patch
 
-Requires(pre):		coreutils
-BuildRequires:		gcc
-BuildRequires:		openssl-devel
-BuildRequires:		trousers-devel
-BuildRequires:		openldap-devel
-BuildRequires:		autoconf automake libtool
-BuildRequires:		bison flex
-BuildRequires:		systemd
-BuildRequires:		libitm-devel
+Requires(pre): coreutils
+Requires: (selinux-policy >= 3.14.3-70 if selinux-policy-targeted)
+BuildRequires: gcc
+BuildRequires: gcc-c++
+BuildRequires: openssl-devel
+BuildRequires: trousers-devel
+BuildRequires: openldap-devel
+BuildRequires: autoconf automake libtool
+BuildRequires: bison flex
+BuildRequires: systemd-devel
+BuildRequires: libitm-devel
+BuildRequires: expect
+BuildRequires: make
 %ifarch s390 s390x
-BuildRequires:		libica-devel >= 2.3
+BuildRequires: libica-devel >= 2.3
 %endif
-Requires(pre):		%{name}-libs%{?_isa} = %{version}-%{release}
-Requires:		%{name}-libs%{?_isa} = %{version}-%{release}
-Requires:		%{name}(token)
-Requires(post):		systemd
-Requires(preun):	systemd
-Requires(postun):	systemd
+Requires(pre): %{name}-libs%{?_isa} = %{version}-%{release}
+Requires: %{name}-libs%{?_isa} = %{version}-%{release}
+Requires: %{name}(token)
+Requires(post): systemd
+Requires(preun): systemd
+Requires(postun): systemd
 
 
 %description
@@ -351,11 +360,25 @@ fi
 
 
 %changelog
-* Fri Aug 20 2021 Than Ngo <than@redhat.com> - 3.15.1-7
-- Resolves: #1995919, pkcstok_migrate leaves options with multiple strings in opencryptoki.conf options without double-quotes
+* Thu Aug 19 2021 Than Ngo <than@redhat.com> - 3.16.0-5
+- Resolves: #1987256, pkcstok_migrate leaves options with multiple strings in opencryptoki.conf options without double-quotes
 
-* Thu Jul 08 2021 Than Ngo <than@redhat.com> - 3.15.1-6
-- Resolves: #1979173, Soft token does not check if an EC key is valid
+* Fri Jul 16 2021 Than Ngo <than@redhat.com> - 3.16.0-4
+- Resolves: #1964304, Fix detection if pkcsslotd is still running
+
+* Tue Jun 15 2021 Than Ngo <than@redhat.com> - 3.16.0-3
+- Related: #1919223, add conditional requirement
+
+* Fri Jun 11 2021 Than Ngo <than@redhat.com> - 3.16.0-2
+- Related: #1919223, add requirement on selinux-policy >= 3.14.3-70 for using ipsec
+
+* Tue Jun 01 2021 Than Ngo <than@redhat.com> - 3.16.0-1
+- Resolves: #1919223, rebase to 3.16.0
+- Resolves: #1922195, Event Notification Support
+- Resolves: #1959936, Soft token does not check if an EC key is valid
+- Resolves: #1851104, import and export of secure key objects
+- Resolves: #1851106, openCryptoki ep11 token: protected key support
+- Resolves: #1851107, openCryptoki ep11 token: support attribute bound keys
 
 * Fri Feb 12 2021 Than Ngo <than@redhat.com> - 3.15.1-5
 - Resolves: #1928120, Fix problem with C_Get/SetOperationState and digest contexts
