@@ -1,12 +1,11 @@
 Name: opencryptoki
 Summary: Implementation of the PKCS#11 (Cryptoki) specification v2.11
 Version: 3.16.0
-Release: 5%{?dist}
+Release: 7%{?dist}
 License: CPL
 Group: System Environment/Base
 URL: https://github.com/opencryptoki/opencryptoki
 Source0: https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
-Source1: opencryptoki.module
 # https://bugzilla.redhat.com/show_bug.cgi?id=732756
 Patch0: opencryptoki-3.11.0-group.patch
 # bz#1373833, change tmpfiles snippets from /var/lock/* to /run/lock/*
@@ -217,7 +216,6 @@ make %{?_smp_mflags} CHGRP=/bin/true
 
 %install
 make install DESTDIR=$RPM_BUILD_ROOT CHGRP=/bin/true
-install -Dpm 644 %{SOURCE1} $RPM_BUILD_ROOT%{_datadir}/p11-kit/modules/opencryptoki.module
 
 # Remove unwanted cruft
 rm -f $RPM_BUILD_ROOT/%{_libdir}/%{name}/*.la
@@ -300,10 +298,6 @@ fi
 %{_libdir}/pkcs11/libopencryptoki.so
 %{_libdir}/pkcs11/PKCS11_API.so
 %{_libdir}/pkcs11/stdll
-# Co-owned with p11-kit
-%dir %{_datadir}/p11-kit/
-%dir %{_datadir}/p11-kit/modules/
-%{_datadir}/p11-kit/modules/opencryptoki.module
 
 %files devel
 %{_includedir}/%{name}/
@@ -360,6 +354,12 @@ fi
 
 
 %changelog
+* Mon Oct 18 2021 Than Ngo <than@redhat.com> - 3.16.0-7
+- Rebuilt
+
+* Mon Sep 13 2021 Than Ngo <than@redhat.com> - 3.16.0-6
+- Fix: Could not open /run/lock/opencryptoki/LCK..APIlock
+
 * Thu Aug 19 2021 Than Ngo <than@redhat.com> - 3.16.0-5
 - Resolves: #1987256, pkcstok_migrate leaves options with multiple strings in opencryptoki.conf options without double-quotes
 
