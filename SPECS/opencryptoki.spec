@@ -1,7 +1,7 @@
 Name:			opencryptoki
 Summary:		Implementation of the PKCS#11 (Cryptoki) specification v3.0
 Version:		3.17.0
-Release:		3%{?dist}
+Release:		4%{?dist}
 License:		CPL
 URL:			https://github.com/opencryptoki/opencryptoki
 Source0:		https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
@@ -14,6 +14,7 @@ Patch2:			opencryptoki-3.17.0-p11sak.patch
 # upstream patches
 # PIDfile below legacy directory /var/run/
 Patch300: opencryptoki-pkcsslotd-pidfile.patch
+Patch301: opencryptoki-3.17.0-unlock-globmutex-if-user-and-group-check-fail.patch
 
 Requires(pre):		coreutils
 Requires: 		(selinux-policy >= 34.1.8-1 if selinux-policy-targeted)
@@ -318,6 +319,9 @@ fi
 
 
 %changelog
+* Mon Jan 17 2022 Than Ngo <than@redhat.com> - 3.17.0-4
+- Resolves: #2040678, API: Unlock GlobMutex if user and group check fails
+
 * Sat Dec 04 2021 Than Ngo <than@redhat.com> - 3.17.0-3
 - Related: #2015888, added missing patch pkcsslotd-pidfile
 
