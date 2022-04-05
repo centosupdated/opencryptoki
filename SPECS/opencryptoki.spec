@@ -1,7 +1,7 @@
 Name:			opencryptoki
 Summary:		Implementation of the PKCS#11 (Cryptoki) specification v3.0
 Version:		3.17.0
-Release:		4%{?dist}
+Release:		5%{?dist}
 License:		CPL
 URL:			https://github.com/opencryptoki/opencryptoki
 Source0:		https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
@@ -15,6 +15,7 @@ Patch2:			opencryptoki-3.17.0-p11sak.patch
 # PIDfile below legacy directory /var/run/
 Patch300: opencryptoki-pkcsslotd-pidfile.patch
 Patch301: opencryptoki-3.17.0-unlock-globmutex-if-user-and-group-check-fail.patch
+Patch302: opencryptoki-3.17-libica4-8e9800b492f7a40ed5dfcd85e042701b6a5c5a26.patch
 
 Requires(pre):		coreutils
 Requires: 		(selinux-policy >= 34.1.8-1 if selinux-policy-targeted)
@@ -319,6 +320,9 @@ fi
 
 
 %changelog
+* Mon Mar 14 2022 Than Ngo <than@redhat.com> - 3.17.0-5
+- Related: #2015888, ICA/EP11: Support libica version 4
+
 * Mon Jan 17 2022 Than Ngo <than@redhat.com> - 3.17.0-4
 - Resolves: #2040678, API: Unlock GlobMutex if user and group check fails
 
