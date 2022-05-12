@@ -1,7 +1,7 @@
 Name: opencryptoki
 Summary: Implementation of the PKCS#11 (Cryptoki) specification v3.0
 Version: 3.17.0
-Release: 3%{?dist}
+Release: 4%{?dist}
 License: CPL
 Group: System Environment/Base
 URL: https://github.com/opencryptoki/opencryptoki
@@ -14,6 +14,8 @@ Patch1: opencryptoki-3.11.0-lockdir.patch
 Patch2: opencryptoki-1.17.0-p11sak.patch
 # upstream patches
 Patch100: opencryptoki-3.17.0-unlock-globmutex-if-user-and-group-check-fail.patch
+Patch101: 0001-EP11-Dilithium-Specify-OID-of-key-strength-at-key-ge.patch
+Patch102: 0002-EP11-Fix-host-library-version-query.patch
 
 Requires(pre): coreutils
 Requires: (selinux-policy >= 3.14.3-70 if selinux-policy-targeted)
@@ -341,6 +343,9 @@ fi
 
 
 %changelog
+* Fri Apr 15 2022 Than Ngo <than@redhat.com> - 3.17.0-4
+- Resolves: #2069592, Dilithium support not available
+
 * Mon Jan 17 2022 Than Ngo <than@redhat.com> - 3.17.0-3
 - Resolves: #2040677, API: Unlock GlobMutex if user and group check fails
 
