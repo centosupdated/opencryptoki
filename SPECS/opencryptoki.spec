@@ -1,7 +1,7 @@
 Name: opencryptoki
 Summary: Implementation of the PKCS#11 (Cryptoki) specification v3.0
 Version: 3.17.0
-Release: 4%{?dist}
+Release: 5%{?dist}
 License: CPL
 Group: System Environment/Base
 URL: https://github.com/opencryptoki/opencryptoki
@@ -16,6 +16,7 @@ Patch2: opencryptoki-1.17.0-p11sak.patch
 Patch100: opencryptoki-3.17.0-unlock-globmutex-if-user-and-group-check-fail.patch
 Patch101: 0001-EP11-Dilithium-Specify-OID-of-key-strength-at-key-ge.patch
 Patch102: 0002-EP11-Fix-host-library-version-query.patch
+Patch103: opencryptoki-3.18.0-returning_CKR_BUFFER_TOO_SMALL.patch
 
 Requires(pre): coreutils
 Requires: (selinux-policy >= 3.14.3-70 if selinux-policy-targeted)
@@ -343,6 +344,9 @@ fi
 
 
 %changelog
+* Wed Aug 03 2022 Than Ngo <than@redhat.com> - 3.17.0-5
+- Resolves: #2114806, EP11: Fix C_GetMechanismList returning CKR_BUFFER_TOO_SMALL 
+
 * Fri Apr 15 2022 Than Ngo <than@redhat.com> - 3.17.0-4
 - Resolves: #2069592, Dilithium support not available
 
