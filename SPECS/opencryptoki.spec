@@ -1,7 +1,7 @@
 Name: opencryptoki
 Summary: Implementation of the PKCS#11 (Cryptoki) specification v3.0
-Version: 3.18.0
-Release: 3%{?dist}
+Version: 3.19.0
+Release: 1%{?dist}
 License: CPL
 Group: System Environment/Base
 URL: https://github.com/opencryptoki/opencryptoki
@@ -13,8 +13,7 @@ Patch1: opencryptoki-3.11.0-lockdir.patch
 # add missing p11sak_defined_attrs.conf
 Patch2: opencryptoki-3.18.0-p11sak.patch
 # upstream patches
-Patch100: opencryptoki-3.18.0-fix-json-output.patch
-Patch102: opencryptoki-3.18.0-returning_CKR_BUFFER_TOO_SMALL.patch
+Patch100: opencryptoki-3.19.0-fix-memory-leak.patch
 
 Requires(pre): coreutils diffutils
 Requires: (selinux-policy >= 3.14.3-70 if selinux-policy-targeted)
@@ -312,6 +311,7 @@ fi
 
 %files devel
 %{_includedir}/%{name}/
+%{_libdir}/pkgconfig/%{name}.pc
 
 %files swtok
 %{_libdir}/opencryptoki/stdll/libpkcs11_sw.*
@@ -342,6 +342,7 @@ fi
 
 %files ccatok
 %doc doc/README.cca_stdll
+%config(noreplace) %{_sysconfdir}/%{name}/ccatok.conf
 %{_sbindir}/pkcscca
 %{_mandir}/man1/pkcscca.1*
 %{_libdir}/opencryptoki/stdll/libpkcs11_cca.*
@@ -365,6 +366,13 @@ fi
 
 
 %changelog
+* Tue Nov 01 2022 Than Ngo <than@redhat.com> - 3.19.0-1
+- Resolves: #2126612, opencryptoki fails after generating > 500 RSA keys
+- Resolves: #2110315, rebase to 3.19.0
+- Resolves: #2110990, openCryptoki key generation with expected MKVP only on CCA and EP11 tokens
+- Resolves: #2110477, openCryptoki ep11 token: master key consistency
+- Resolves: #1984871, openCryptoki ep11 token: vendor specific key derivation
+
 * Mon Aug 01 2022 Than Ngo <than@redhat.com> - 3.18.0-3
 - Related: #2043854, do not touch opencryptoki.conf if it is in place already and even if it is unchanged
 - Resolves: #2112785, EP11: Fix C_GetMechanismList returning CKR_BUFFER_TOO_SMALL
