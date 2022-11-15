@@ -1,7 +1,7 @@
 Name:			opencryptoki
 Summary:		Implementation of the PKCS#11 (Cryptoki) specification v3.0
-Version:		3.17.0
-Release:		8%{?dist}
+Version:		3.18.0
+Release:		4%{?dist}
 License:		CPL
 URL:			https://github.com/opencryptoki/opencryptoki
 Source0:		https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
@@ -9,18 +9,13 @@ Source0:		https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{
 Patch0:			opencryptoki-3.11.0-group.patch
 # bz#1373833, change tmpfiles snippets from /var/lock/* to /run/lock/*
 Patch1:			opencryptoki-3.11.0-lockdir.patch
-# add missing p11sak_defined_attrs.conf
-Patch2:			opencryptoki-3.17.0-p11sak.patch
+# add missing p11sak_defined_attrs.conf, strength.conf
+Patch2:			opencryptoki-3.18.0-p11sak.patch
 # upstream patches
-# PIDfile below legacy directory /var/run/
-Patch300: opencryptoki-pkcsslotd-pidfile.patch
-Patch301: opencryptoki-3.17.0-unlock-globmutex-if-user-and-group-check-fail.patch
-Patch302: opencryptoki-3.17-libica4-8e9800b492f7a40ed5dfcd85e042701b6a5c5a26.patch
-Patch303: 0001-EP11-Dilithium-Specify-OID-of-key-strength-at-key-ge.patch
-Patch304: 0002-EP11-Fix-host-library-version-query.patch
-Patch305: opencryptoki-3.18.0-returning_CKR_BUFFER_TOO_SMALL.patch
+Patch100:		opencryptoki-3.18.0-fix-json-output.patch
+Patch101:		opencryptoki-3.18.0-returning_CKR_BUFFER_TOO_SMALL.patch
 
-Requires(pre):		coreutils
+Requires(pre):		coreutils diffutils
 Requires: 		(selinux-policy >= 34.1.8-1 if selinux-policy-targeted)
 BuildRequires:		gcc
 BuildRequires:		gcc-c++
@@ -244,18 +239,24 @@ fi
 %doc ChangeLog FAQ README.md
 %doc doc/opencryptoki-howto.md
 %doc doc/README.token_data
+%doc %{_docdir}/%{name}/*.conf
 %dir %{_sysconfdir}/%{name}
 %config(noreplace) %{_sysconfdir}/%{name}/%{name}.conf
 %attr(0640, root, pkcs11) %config(noreplace) %{_sysconfdir}/%{name}/p11sak_defined_attrs.conf
+%attr(0640, root, pkcs11) %config(noreplace) %{_sysconfdir}/%{name}/strength.conf
 %{_tmpfilesdir}/%{name}.conf
 %{_unitdir}/pkcsslotd.service
 %{_sbindir}/p11sak
 %{_sbindir}/pkcstok_migrate
 %{_sbindir}/pkcsconf
 %{_sbindir}/pkcsslotd
+%{_sbindir}/pkcsstats
 %{_mandir}/man1/p11sak.1*
 %{_mandir}/man1/pkcstok_migrate.1*
 %{_mandir}/man1/pkcsconf.1*
+%{_mandir}/man1/pkcsstats.1*
+%{_mandir}/man5/policy.conf.5*
+%{_mandir}/man5/strength.conf.5*
 %{_mandir}/man5/%{name}.conf.5*
 %{_mandir}/man5/p11sak_defined_attrs.conf.5*
 %{_mandir}/man7/%{name}.7*
@@ -339,17 +340,28 @@ fi
 
 
 %changelog
-* Mon Sep 12 2022 Than Ngo <than@redhat.com> - 3.17.0-8
-- Resolves: #2127873, do not touch opencryptoki.conf if it is in place already and even if it is unchanged
+* Fri Jul 29 2022 Than Ngo <than@redhat.com> - 3.18.0-4
+- Related: #2044179, do not touch opencryptoki.conf if it is in place already and even if it is unchanged
 
-* Wed Aug 03 2022 Than Ngo <than@redhat.com> - 3.17.0-7
-- Resolves: #2114913, EP11: Fix C_GetMechanismList returning CKR_BUFFER_TOO_SMALL
+* Tue Jun 07 2022 Than Ngo <than@redhat.com> - 3.18.0-3
+- Related: #2044179, fix json output
+
+* Mon May 09 2022 Than Ngo <than@redhat.com> - 3.18.0-2
+- Related: #2044179, add missing strength.conf
+
+* Mon May 09 2022 Than Ngo <than@redhat.com> - 3.18.0-1
+- Resolves: #2044179, rebase to 3.18.0
+- Resolves: #2068091, pkcsconf -t failed with Segmentation fault in FIPS mode
+- Resolves: #2066763, Dilithium support not available
+- Resolves: #2064697, OpenSSL 3.0 Compatibility for IBM Security Libraries and Tools
+- Resolves: #2044181, support crypto profiles
+- Resolves: #2044180, add crypto counters
 
 * Tue May 03 2022 Than Ngo <than@redhat.com> - 3.17.0-6
-- Resolves: #2081355, Dilithium support not available
+- Resolves: #2066763, Dilithium support not available
 
 * Mon Mar 14 2022 Than Ngo <than@redhat.com> - 3.17.0-5
-- Related: #2015888, ICA/EP11: Support libica version 4
+- Resolves: #2064697, ICA/EP11: Support libica version 4
 
 * Mon Jan 17 2022 Than Ngo <than@redhat.com> - 3.17.0-4
 - Resolves: #2040678, API: Unlock GlobMutex if user and group check fails
