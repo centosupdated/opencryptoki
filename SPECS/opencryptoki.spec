@@ -1,7 +1,7 @@
 Name: opencryptoki
 Summary: Implementation of the PKCS#11 (Cryptoki) specification v3.0
 Version: 3.18.0
-Release: 3%{?dist}
+Release: 5%{?dist}
 License: CPL
 Group: System Environment/Base
 URL: https://github.com/opencryptoki/opencryptoki
@@ -15,6 +15,7 @@ Patch2: opencryptoki-3.18.0-p11sak.patch
 # upstream patches
 Patch100: opencryptoki-3.18.0-fix-json-output.patch
 Patch102: opencryptoki-3.18.0-returning_CKR_BUFFER_TOO_SMALL.patch
+Patch103: opencryptoki-3.19.0-fix-memory-leak.patch
 
 Requires(pre): coreutils diffutils
 Requires: (selinux-policy >= 3.14.3-70 if selinux-policy-targeted)
@@ -365,6 +366,12 @@ fi
 
 
 %changelog
+* Thu Oct 20 2022 Than Ngo <than@redhat.com> - 3.18.0-5
+- Related: #2129059, rebased the patch
+
+* Wed Oct 19 2022 Than Ngo <than@redhat.com> - 3.18.0-4
+- Resolves: #2129059, C_GenerateKeyPair() fails after generating > 500 RSA keys with CEX7 crypto cards 
+
 * Mon Aug 01 2022 Than Ngo <than@redhat.com> - 3.18.0-3
 - Related: #2043854, do not touch opencryptoki.conf if it is in place already and even if it is unchanged
 - Resolves: #2112785, EP11: Fix C_GetMechanismList returning CKR_BUFFER_TOO_SMALL
