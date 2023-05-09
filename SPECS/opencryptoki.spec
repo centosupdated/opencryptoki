@@ -1,7 +1,7 @@
 Name:			opencryptoki
 Summary:		Implementation of the PKCS#11 (Cryptoki) specification v3.0
-Version:		3.18.0
-Release:		5%{?dist}
+Version:		3.19.0
+Release:		2%{?dist}
 License:		CPL
 URL:			https://github.com/opencryptoki/opencryptoki
 Source0:		https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
@@ -12,9 +12,41 @@ Patch1:			opencryptoki-3.11.0-lockdir.patch
 # add missing p11sak_defined_attrs.conf, strength.conf
 Patch2:			opencryptoki-3.18.0-p11sak.patch
 # upstream patches
-Patch100:		opencryptoki-3.18.0-fix-json-output.patch
-Patch101:		opencryptoki-3.18.0-returning_CKR_BUFFER_TOO_SMALL.patch
-Patch102:		opencryptoki-3.18.0-memory_leak.patch
+Patch100:		opencryptoki-3.19.0-fix-memory-leak.patch
+Patch101:		0001-EP11-Unify-key-pair-generation-functions.patch
+Patch102:		0002-EP11-Do-not-report-DSA-DH-parameter-generation-as-be.patch
+Patch103:		0003-EP11-Do-not-pass-empty-CKA_PUBLIC_KEY_INFO-to-EP11-h.patch
+Patch104:		0004-Mechtable-CKM_IBM_DILITHIUM-can-also-be-used-for-key.patch
+Patch105:		0005-EP11-Remove-DSA-DH-parameter-generation-mechanisms-f.patch
+Patch106:		0006-EP11-Pass-back-chain-code-for-CKM_IBM_BTC_DERIVE.patch
+Patch107:		0007-EP11-Supply-CKA_PUBLIC_KEY_INFO-with-CKM_IBM_BTC_DER.patch
+Patch108:		0008-EP11-Supply-CKA_PUBLIC_KEY_INFO-when-importing-priva.patch
+Patch109:		0009-EP11-Fix-memory-leak-introduced-with-recent-commit.patch
+Patch110:		0010-p11sak-Fix-segfault-when-dilithium-version-is-not-sp.patch
+Patch111:		0011-EP11-remove-dead-code-and-unused-variables.patch
+Patch112:		0012-EP11-Update-EP11-host-library-header-files.patch
+Patch113:		0013-EP11-Support-EP11-host-library-version-4.patch
+Patch114:		0014-EP11-Add-new-control-points.patch
+Patch115:		0015-EP11-Default-unknown-CPs-to-ON.patch
+Patch116:		0016-COMMON-Add-defines-for-Dilithium-round-2-and-3-varia.patch
+Patch117:		0017-COMMON-Add-defines-for-Kyber.patch
+Patch118:		0018-COMMON-Add-post-quantum-algorithm-OIDs.patch
+Patch119:		0019-COMMON-Dilithium-key-BER-encoding-decoding-allow-dif.patch
+Patch120:		0020-COMMON-EP11-Add-CKA_VALUE-holding-SPKI-PKCS-8-of-key.patch
+Patch121:		0021-COMMON-EP11-Allow-to-select-Dilithium-variant-via-mo.patch
+Patch122:		0022-EP11-Query-supported-PQC-variants-and-restrict-usage.patch
+Patch123:		0023-POLICY-Dilithium-strength-and-signature-size-depends.patch
+Patch124:		0024-TESTCASES-Test-Dilithium-variants.patch
+Patch125:		0025-COMMON-EP11-Add-Kyber-key-type-and-mechanism.patch
+Patch126:		0026-EP11-Add-support-for-generating-and-importing-Kyber-.patch
+Patch127:		0027-EP11-Add-support-for-encrypt-decrypt-and-KEM-operati.patch
+Patch128:		0028-POLICY-STATISTICS-Check-for-Kyber-KEM-KDFs-and-count.patch
+Patch129:		0029-TESTCASES-Add-tests-for-CKM_IBM_KYBER.patch
+Patch130:		0030-p11sak-Support-additional-Dilithium-variants.patch
+Patch131:		0031-p11sak-Add-support-for-IBM-Kyber-key-type.patch
+Patch132:		0032-testcase-Enhance-p11sak-testcase-to-generate-IBM-Kyb.patch
+Patch133:		0033-EP11-Supply-CKA_PUBLIC_KEY_INFO-with-CKM_IBM_BTC_DER.patch
+Patch134:		0034-EP11-Fix-setting-unknown-CPs-to-ON.patch
 
 Requires(pre):		coreutils diffutils
 Requires: 		(selinux-policy >= 34.1.8-1 if selinux-policy-targeted)
@@ -286,6 +318,7 @@ fi
 
 %files devel
 %{_includedir}/%{name}/
+%{_libdir}/pkgconfig/%{name}.pc
 
 %files swtok
 %{_libdir}/opencryptoki/stdll/libpkcs11_sw.*
@@ -318,6 +351,7 @@ fi
 
 %files ccatok
 %doc doc/README.cca_stdll
+%config(noreplace) %{_sysconfdir}/%{name}/ccatok.conf
 %{_sbindir}/pkcscca
 %{_mandir}/man1/pkcscca.1*
 %{_libdir}/opencryptoki/stdll/libpkcs11_cca.*
@@ -341,9 +375,15 @@ fi
 
 
 %changelog
-* Thu Oct 13 2022 Than Ngo <than@redhat.com> - 3.18.0-5
-- opencryptoki C_GenerateKeyPair() fails after generating > 500 RSA keys with CEX7 crypto cards
-Resolves: #2128611
+* Mon Jan 30 2023 Than Ngo <than@redhat.com> - 3.19.0-2
+- Resolves: #2044182, Support of ep11 token for new IBM Z Hardware (IBM z16) 
+
+* Tue Oct 11 2022 Than Ngo <than@redhat.com> - 3.19.0-1
+- Resolves: #2126294, opencryptoki fails after generating > 500 RSA keys
+- Resolves: #2110314, rebase to 3.19.0
+- Resolves: #2110989, openCryptoki key generation with expected MKVP only on CCA and EP11 tokens
+- Resolves: #2110476, openCryptoki ep11 token: master key consistency
+- Resolves: #2018458, openCryptoki ep11 token: vendor specific key derivation
 
 * Fri Jul 29 2022 Than Ngo <than@redhat.com> - 3.18.0-4
 - Related: #2044179, do not touch opencryptoki.conf if it is in place already and even if it is unchanged
